@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contentblitz-app
+  labels:
+    app: contentblitz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: contentblitz
+  template:
+    metadata:
+      labels:
+        app: contentblitz
+    spec:
+      containers:
+      - name: contentblitz-container
+        image: contentblitz-app:latest   # Your Docker image name
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 8501
+        envFrom:
+          - secretRef:
+              name: contentblitz-secrets
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: contentblitz-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: contentblitz
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8501
